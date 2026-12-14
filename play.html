@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>魔風萬事通・第一局教學（測試版）</title>
+<link rel="icon" href="wanshitong-160.webp">
+<style>
+:root{--bg:#0b1424;--panel:#111d33;--line:#24344f;--ink:#e8edf6;--mute:#93a3bd;--gold:#e0b354;--teal:#2c8fa6;--red:#d9624a;--green:#4fae6a;
+  /* 牌的大小跟著視窗高度與寬度縮放，讓整個牌桌盡量一屏看完 */
+  --cw:clamp(44px,min(calc((100dvh - 372px)/6.1),calc((100vw - 52px)/5.6)),104px);
+  --lw:calc(var(--cw)*.6);--hw:calc(var(--cw)*1.1)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;justify-content:center}
+button{font-family:inherit}
+.app{width:100%;max-width:880px;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
+header img{width:34px;height:34px;flex:none}
+header h1{font-size:15px;margin:0;line-height:1.3;white-space:nowrap}
+.tag{display:inline-block;font-size:10.5px;color:var(--bg);background:var(--gold);border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;font-weight:600}
+header .sp{flex:1}
+#count{font-size:12px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hb{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:4px 9px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.hb:disabled{opacity:.35;cursor:default}
+
+#board{flex:1;min-height:0;overflow-y:auto;padding:6px 10px;display:flex;flex-direction:column;gap:4px}
+@media(max-width:480px){header{gap:6px;padding:8px 10px}header img{display:none}header h1{font-size:14px}.hb{padding:4px 7px;font-size:12px}}
+.hand .zoom{right:auto;left:-2px}
+#board{position:relative}
+#links{position:absolute;left:0;top:0;pointer-events:none;z-index:3}
+#links line{stroke:var(--teal);stroke-width:4;stroke-linecap:round;stroke-dasharray:2 9;opacity:.95}
+.side{display:flex;flex-direction:column;gap:4px}
+.side.op{background:linear-gradient(#1a1326,#141a2c);border:1px solid var(--line);border-radius:10px;padding:6px}
+.side.me{background:linear-gradient(#12233a,#0f2a2a);border:1px solid var(--line);border-radius:10px;padding:6px}
+.info{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px}
+.who{font-weight:700;font-size:13px;margin-right:2px}
+.chip{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:0 8px;line-height:22px;color:var(--mute);white-space:nowrap}
+.chip b{color:var(--ink);font-variant-numeric:tabular-nums}
+.chip.life b{color:#ff8f7a;font-size:14px}
+button.chip{cursor:pointer;font-size:12px}
+.pool i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--green);margin-left:3px;vertical-align:-1px;box-shadow:0 0 0 1px #0006 inset}
+.row{display:flex;justify-content:center;gap:6px;min-height:calc(var(--lw)*1.4)}
+.row.cre{min-height:calc(var(--cw)*1.4 + 10px);align-items:center}
+.row.empty::before{content:attr(data-empty);color:#4a5b78;font-size:12px;align-self:center}
+
+.slot{position:relative;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .25s}
+.lands .slot{width:calc(var(--lw)*1.4);height:calc(var(--lw)*1.4)}
+.cre .slot{width:calc(var(--cw)*1.4);height:calc(var(--cw)*1.4)}
+.card{transition:transform .3s;line-height:0;border-radius:4.5%/3.3%}
+.card img{display:block;border-radius:4.5%/3.3%;aspect-ratio:488/680;background:#1c2942}
+.lands .card img{width:var(--lw)}
+.cre .card img{width:var(--cw)}
+.hand .card img{width:var(--hw)}
+.slot.tapped .card{transform:rotate(90deg)}
+.me .slot.atk{transform:translateY(-9px)}
+.op .slot.atk{transform:translateY(9px)}
+.slot.atk .card img{box-shadow:0 0 0 2px var(--red)}
+.slot.blk .card img{box-shadow:0 0 0 2px var(--teal)}
+.slot.glow .card img,.slot.want .card img{box-shadow:0 0 0 2px var(--gold),0 0 14px 2px rgba(224,179,84,.75)}
+.slot.want .card{animation:pulse 1.1s ease-in-out infinite}
+.slot.tapped.want .card{animation:none}
+@keyframes pulse{50%{filter:brightness(1.25)}}
+.chip.glow{border-color:var(--gold);box-shadow:0 0 10px rgba(224,179,84,.6);color:var(--ink)}
+.pt{position:absolute;right:0;bottom:0;background:#0b1424;border:1px solid var(--line);border-radius:6px;font-size:12px;line-height:18px;padding:0 5px;font-weight:700;font-variant-numeric:tabular-nums}
+.pt.up{background:var(--gold);color:#0b1424;border-color:var(--gold)}
+.badge{position:absolute;left:0;top:0;font-size:10.5px;line-height:16px;padding:0 5px;border-radius:5px;background:#3a4864;color:#dfe6f3;white-space:nowrap}
+.badge.dmg{background:var(--red);top:auto;bottom:0;color:#fff}
+.badge.b2{background:var(--teal);color:#fff}
+.badge.a2{background:var(--red);color:#fff}
+.zoom{position:absolute;right:-2px;top:-2px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#0b1424e6;color:var(--ink);font-size:12px;line-height:1;cursor:pointer;padding:0}
+.lands .zoom{display:none}
+.hand{display:flex;justify-content:center;gap:5px;padding-top:4px;min-height:calc(var(--hw)*1.4 + 4px)}
+.hand .slot{width:var(--hw)}
+.hand.many .slot+.slot{margin-left:calc(var(--hw)*-.24)}
+.hand:empty::before{content:"（沒有手牌）";color:#4a5b78;font-size:12px;align-self:center}
+
+#phase{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;font-size:11.5px;padding:2px 0}
+#phase.glow .ph{border-color:var(--gold)}
+#turn{font-weight:700;font-size:12.5px;margin-right:4px;white-space:nowrap}
+.ph{border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:20px;color:#5d6f8e;white-space:nowrap}
+.ph.on{background:var(--gold);border-color:var(--gold);color:#0b1424;font-weight:700}
+
+#talk{flex:none;display:flex;gap:10px;align-items:flex-start;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--panel)}
+#talk img{width:46px;height:46px;flex:none}
+#talk .tx{flex:1;min-width:0}
+#say{margin:0 0 8px;font-size:15px;min-height:4.95em}
+#say b{color:var(--gold);font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go{background:var(--gold);color:#0b1424;border:0;border-radius:10px;padding:8px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.go.alt{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500;text-decoration:none;display:inline-block}
+#hint{font-size:13px;color:var(--gold)}
+@media(min-width:720px){#say{font-size:16.5px;min-height:3.3em}#talk img{width:64px;height:64px}}
+
+#ov{position:fixed;inset:0;background:rgba(5,10,20,.86);display:flex;align-items:center;justify-content:center;padding:16px;z-index:9}
+#ov .box{max-width:420px;width:100%;max-height:100%;overflow:auto;text-align:center}
+#ov img.big{width:min(78vw,330px,calc(60dvh*.7176));aspect-ratio:488/680;border-radius:4.5%/3.3%}
+#ov h2{font-size:18px;margin:10px 0 2px}
+#ov p{margin:4px 0;font-size:14.5px;color:#cdd6e6;text-align:left}
+#ov .small{font-size:12.5px;color:var(--mute)}
+#ov ul{text-align:left;margin:8px 0;padding-left:20px;font-size:15px}
+#ov .go{margin-top:12px}
+#ov .gyc{background:none;border:0;padding:4px 0;color:var(--gold);font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="wanshitong-160.webp" alt="">
+    <h1>第一局教學<span class="tag">測試版</span></h1>
+    <span class="sp"></span>
+    <span id="count"></span>
+    <button class="hb" id="back">上一步</button>
+    <button class="hb" id="restart">重來</button>
+    <button class="hb" id="about" aria-label="關於這個頁面">關於</button>
+  </header>
+
+  <div id="board">
+    <svg id="links" aria-hidden="true"></svg>
+    <div class="side op">
+      <div class="info"><span class="who">對手</span>
+        <span class="chip life" data-ui="life-op">生命 <b id="op-life"></b></span>
+        <span class="chip">手牌 <b id="op-hand"></b></span>
+        <span class="chip">牌庫 <b id="op-lib"></b></span>
+        <button class="chip" data-ui="gy-op" data-gy="op">墳場 <b id="op-gy"></b></button>
+      </div>
+      <div class="row lands" id="op-lands" data-empty="（對手還沒有地）"></div>
+      <div class="row cre" id="op-cre" data-empty="（對手沒有生物）"></div>
+    </div>
+
+    <div id="phase" data-ui="phase"></div>
+
+    <div class="side me">
+      <div class="row cre" id="me-cre" data-empty="（你還沒有生物）"></div>
+      <div class="row lands" id="me-lands" data-empty="（你還沒有地）"></div>
+      <div class="info"><span class="who">你</span>
+        <span class="chip life" data-ui="life-me">生命 <b id="me-life"></b></span>
+        <span class="chip">牌庫 <b id="me-lib"></b></span>
+        <button class="chip" data-ui="gy-me" data-gy="me">墳場 <b id="me-gy"></b></button>
+        <span class="chip pool" data-ui="pool">魔法力池 <b id="pool"></b></span>
+      </div>
+      <div class="hand" id="hand"></div>
+    </div>
+  </div>
+
+  <div id="talk">
+    <img src="wanshitong-160.webp" alt="魔風萬事通">
+    <div class="tx">
+      <p id="say"></p>
+      <div class="acts" id="acts"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ov" hidden><div class="box" id="ovbox"></div></div>
+
+<script>
+'use strict';
+// ── 牌的資料。牌圖為官方繁體中文版，由 Scryfall 提供，原樣顯示不裁切 ──
+const K={
+  forest:{n:'樹林',u:'a4514f3c-93eb-43a2-b0bb-c7d86b1407f6',note:'基本地。把它橫置，可以得到 1 點綠色魔法力。'},
+  swamp:{n:'沼澤',u:'ffeb9e53-09f4-4a8c-a56e-8c9ddcd4b119',note:'基本地。把它橫置，可以得到 1 點黑色魔法力。'},
+  bear:{n:'符爪熊',u:'9f878678-76e2-4b16-a4dc-37ee5362eb54',p:2,t:2,note:'生物。費用 2 點（其中至少 1 點要是綠色）。2/2，沒有特殊能力。下方的斜體字是背景故事，不影響遊戲。'},
+  growth:{n:'變巨術',u:'41395ebb-5ffa-4ccb-a9a7-d45991d6d0a6',note:'瞬間。費用 1 點綠色。讓一隻生物在這個回合 +3/+3。'},
+  spider:{n:'巨型蜘蛛',u:'4ba2c9a5-a32f-4878-bf9e-0f77de8adf0f',p:2,t:4,note:'生物。費用 4 點（其中至少 1 點要是綠色）。2/4，有「延勢」：可以阻擋會飛的生物。'},
+  baloth:{n:'轟響巴洛西',u:'a7880f1e-5233-447a-b9cb-2a310253847c',p:4,t:4,note:'生物。費用 4 點（其中至少 2 點要是綠色）。4/4，沒有特殊能力。'},
+  corpse:{n:'行屍',u:'5c966b6b-2689-48e1-bbf5-8cbdab8ba248',p:2,t:2,note:'生物。費用 2 點（其中至少 1 點要是黑色）。2/2，沒有特殊能力。'},
+  vamp:{n:'逕闖吸血鬼',u:'61c08dd4-1320-4e8b-9f05-cf0faacc010a',p:2,t:1,note:'生物。費用 2 點（其中至少 1 點要是黑色）。2/1，有「飛行」，而且它不能阻擋。'}
+};
+const kind=id=>id.replace(/\d+$/,'');
+const img=id=>{const u=K[kind(id)].u;return `https://cards.scryfall.io/normal/front/${u[0]}/${u[1]}/${u}.jpg`};
+
+// ── 場面狀態與小工具 ──
+let S,i=0,snaps=[],rem=[],need=0;
+function fresh(){return{turn:1,who:'me',ph:'',pool:0,last:null,
+  me:{life:20,lib:53,hand:['forest1','forest2','forest3','bear1','growth1','spider1','baloth1'],lands:[],cre:[],gy:[]},
+  op:{life:20,lib:53,handN:7,lands:[],cre:[],gy:[]}}}
+const cre=(side,id)=>S[side].cre.find(c=>c.id===id);
+const unhand=id=>{S.me.hand=S.me.hand.filter(x=>x!==id)};
+const land=id=>{unhand(id);S.me.lands.push({id,tapped:false})};
+const cast=id=>{unhand(id);S.me.cre.push({id,tapped:false,sick:true,pump:0,dmg:0});S.pool=0};
+const untap=side=>{S[side].lands.forEach(l=>l.tapped=false);S[side].cre.forEach(c=>{c.tapped=false;c.sick=false})};
+const cleanup=()=>{['me','op'].forEach(s=>S[s].cre.forEach(c=>{c.pump=0;c.dmg=0;c.atk=false;c.blk=null;c.blkBy=null}));S.pool=0};
+const die=(side,id)=>{S[side].cre=S[side].cre.filter(c=>c.id!==id);S[side].gy.push(id)};
+const myTurn=d=>{cleanup();S.who='me';S.turn++;untap('me');if(d){S.me.lib--;S.me.hand.push(d)}};
+const opTurn=()=>{cleanup();S.who='op';untap('op');S.op.lib--;S.op.handN++};
+const opLand=id=>{S.op.handN--;S.op.lands.push({id,tapped:false})};
+const opCast=(id,cost)=>{S.op.lands.filter(l=>!l.tapped).slice(0,cost).forEach(l=>l.tapped=true);S.op.handN--;S.op.cre.push({id,tapped:false,sick:true,pump:0,dmg:0})};
+const attack=id=>{const c=cre('me',id);c.atk=true;c.tapped=true};
+
+// ── 劇本。t=旁白；pre=進到這一步時場面的變化；want=要玩家按的東西；tap=要橫置幾張地 ──
+const STEPS=[
+ {t:'我是魔風萬事通。這一局我陪你打：你用<b>綠色</b>的牌，對手用<b>黑色</b>。每一步我都會說要按哪裡，發亮的就是該按的地方。按錯不會怎樣。',btn:'開始'},
+ {t:'先看目標。雙方各有 <b>20 點生命</b>。把對手的生命打到 0，你就贏了。',hl:['ui:life-op','ui:life-me']},
+ {t:'開局各抽 7 張當起手牌。最下面那排是你的<b>手牌</b>，對手看不到。想看清楚某張牌，按一下那張牌就會放大。（輪到要你打出的那張牌，按了會直接打出去；這時想先看，改按牌左上角的小圓鈕。）',hl:['hand:*']},
+ {t:'手上有兩種牌：<b>地</b>（樹林）和<b>咒語</b>（其他的牌）。地不能拿來打人，它是用來支付咒語費用的。有地，才能施放咒語。',hl:['hand:forest*']},
+
+ // 第 1 回合（你）
+ {ph:'main1',t:'你先攻。先攻的人第一回合<b>不抽牌</b>，直接進「行動階段」，可以出牌了。先下一張地：按手上的<b>樹林</b>。',want:'hand:forest*'},
+ {pre:()=>land(S.last),t:'樹林進戰場了。【小提醒】：<b>每個回合只能下一張地</b>。所以回合越往後，你的地越多，也能施放費用越大的咒語。'},
+ {t:'看手上的<b>符爪熊</b>。牌的右上角是費用：一個數字 1 加一個綠色符號，合計要 2 點魔法力。你現在只有 1 張地，還沒辦法施放。這回合沒事可做了。',hl:['hand:bear1'],btn:'結束回合'},
+
+ // 第 1 回合（對手）
+ {ph:'main1',pre:()=>{opTurn();opLand('swamp1')},t:'換對手。對手抽一張牌（後攻的人第一回合就能抽），下了一張<b>沼澤</b>，然後結束回合。',hl:['oland:swamp1']},
+
+ // 第 2 回合（你）
+ {ph:'draw',pre:()=>myTurn('forest4'),t:'回到你。每個回合開頭固定做三件事：<b>重置</b>（把橫著的牌轉正）、<b>維持</b>（通常沒事）、<b>抽一張牌</b>。你抽到一張樹林。',hl:['hand:forest4','ui:phase']},
+ {ph:'main1',t:'行動階段。一樣先下地：按手上的<b>樹林</b>。',want:'hand:forest*'},
+ {pre:()=>land(S.last),t:'現在有 2 張地。用地付費的方法是把它<b>橫置</b>——轉成橫的，代表這回合用過了。一張樹林橫置，得到 1 點綠色魔法力。把兩張樹林都按一下。',tap:2},
+ {t:'魔法力池裡有 2 點綠色魔法力了，夠支付符爪熊的費用了！按手上的<b>符爪熊</b>來施放它。',hl:['ui:pool'],want:'hand:bear1'},
+ {pre:()=>cast('bear1'),t:'符爪熊進戰場了。生物右下角的 <b>2/2</b>：前面是<b>力量</b>（它打出去的傷害），後面是<b>防禦力</b>（它一個回合內受到等量或超過的傷害就會死）。',hl:['cre:bear1']},
+ {t:'不過它這回合還不能攻擊。生物進場的那個回合還沒準備好，這叫<b>召喚失調</b>，要等到你的下一個回合才能出擊。',hl:['cre:bear1'],btn:'結束回合'},
+
+ // 第 2 回合（對手）
+ {ph:'main1',pre:()=>{opTurn();opLand('swamp2');opCast('corpse1',2)},t:'對手下了第二張沼澤，橫置兩張地，放出<b>行屍</b>，也是 2/2。它一樣有召喚失調，這回合打不了你。',hl:['ocre:corpse1']},
+
+ // 第 3 回合（你）
+ {ph:'draw',pre:()=>myTurn('bear2'),t:'你的回合。重置：上回合橫置的兩張樹林轉正，又可以用了。抽牌：第二隻符爪熊。',hl:['hand:bear2']},
+ {ph:'main1',t:'先下地。',want:'hand:forest*'},
+ {pre:()=>land(S.last),t:'3 張地，而且第一隻熊已經準備好了。該進攻了。',btn:'進入戰鬥'},
+ {ph:'combat',t:'戰鬥的第一步是<b>宣告攻擊者</b>。按戰場上的<b>符爪熊</b>，派它出擊。',want:'cre:bear1',each:attack},
+ {t:'熊橫置了，代表它出擊了。攻擊的對象是<b>對手這個人</b>，不是對手的生物。接下來換對手決定：要不要派生物出來擋。',btn:'看對手怎麼做'},
+ {pre:()=>{cre('op','corpse1').blk='bear1';cre('me','bear1').blkBy='corpse1'},t:'對手用行屍<b>阻擋</b>。被擋住的熊打不到對手本人，變成熊和行屍互打。2/2 對 2/2，照這樣下去兩隻都會死。',hl:['cre:bear1','ocre:corpse1']},
+ {t:'但你手上有<b>變巨術</b>，牌上寫著「瞬間」。瞬間不必等行動階段，戰鬥中、甚至對手的回合都能放。它只要 1 點綠色魔法力：先橫置一張樹林。',hl:['hand:growth1'],tap:1},
+ {t:'按手上的<b>變巨術</b>。',want:'hand:growth1'},
+ {pre:()=>unhand('growth1'),t:'變巨術要選一個<b>目標</b>。按你的符爪熊。',want:'cre:bear1'},
+ {pre:()=>{cre('me','bear1').pump=3;S.me.gy.push('growth1');S.pool=0},t:'熊在這個回合變成 <b>5/5</b>。變巨術用完就進你的<b>墳場</b>——用過的咒語、死掉的生物都放在那裡。',hl:['cre:bear1','ui:gy-me']},
+ {pre:()=>{die('op','corpse1');const b=cre('me','bear1');b.dmg=2;b.blkBy=null},t:'結算傷害：熊對行屍造成 5 點，行屍的防禦力只有 2，死了，進對手的墳場。行屍對熊造成 2 點，但熊現在的防禦力是 5，活了下來。',hl:['cre:bear1','ui:gy-op']},
+ {ph:'main2',pre:()=>{cre('me','bear1').atk=false},t:'戰鬥結束，進入<b>第二個行動階段</b>。你還有 2 張沒橫置的地，剛好夠放第二隻熊。把那兩張樹林橫置。',tap:2},
+ {t:'按手上的<b>符爪熊</b>。',want:'hand:bear2'},
+ {pre:()=>cast('bear2'),t:'記住這個順序：<b>先進戰鬥，再依情境決定要出哪張牌</b>。戰鬥前留著魔法力，對手就猜不到你手上有什麼。',btn:'結束回合'},
+
+ // 第 3 回合（對手）
+ {ph:'main1',pre:()=>{opTurn();opLand('swamp3');opCast('vamp1',2)},t:'回合一結束，變巨術的效果就消失，熊變回 2/2；它身上的傷害也一起清掉，<b>傷害不會留到下個回合</b>。對手這邊：下第三張沼澤，放出<b>逕闖吸血鬼</b>，2/1，有「飛行」。',hl:['ocre:vamp1','cre:bear1']},
+
+ // 第 4 回合（你）
+ {ph:'main1',pre:()=>myTurn('forest5'),t:'你的回合。重置、抽牌（一張樹林）。先下地。',want:'hand:forest*'},
+ {pre:()=>land(S.last),t:'4 張地。兩隻熊都準備好了——第二隻是上回合進場的，召喚失調已經過了。',btn:'進入戰鬥'},
+ {ph:'combat',t:'這次兩隻一起上。把<b>兩隻符爪熊</b>都按一下。',want:['cre:bear1','cre:bear2'],each:attack},
+ {pre:()=>{S.op.life=16},t:'對手的吸血鬼牌上寫著「不能進行阻擋」，所以沒有人擋。兩隻熊各打 2 點，對手剩 <b>16</b>。',hl:['ui:life-op','ocre:vamp1']},
+ {ph:'main2',pre:()=>S.me.cre.forEach(c=>c.atk=false),t:'第二行動階段。4 張地可以放一隻費用 4 的生物。你手上有兩隻：巨型蜘蛛（2/4）和轟響巴洛西（4/4）。這次先放大隻的。把 4 張樹林都橫置。',hl:['hand:spider1','hand:baloth1'],tap:4},
+ {t:'按手上的<b>轟響巴洛西</b>。',want:'hand:baloth1'},
+ {pre:()=>cast('baloth1'),t:'4/4 上場，是目前場上最大的生物。',hl:['cre:baloth1'],btn:'結束回合'},
+
+ // 第 4 回合（對手）
+ {ph:'combat',pre:()=>{opTurn();opLand('swamp4');const v=cre('op','vamp1');v.atk=true;v.tapped=true},t:'對手下了第四張沼澤，然後派吸血鬼攻擊你。現在換你決定要不要擋。先看誰能擋：兩隻熊剛才攻擊過，還躺著。<b>橫置的生物不能阻擋</b>。巴洛西是站著的，可以阻擋。',hl:['ocre:vamp1','cre:baloth1']},
+ {t:'順帶一提：巴洛西雖然這回合才進場，但召喚失調只管「攻擊」，不管阻擋。按<b>轟響巴洛西</b>，派它去擋擋看。',want:'cre:baloth1'},
+ {t:'擋不了。吸血鬼有<b>飛行</b>：會飛的生物，只有同樣會飛、或是有<b>延勢</b>的生物才擋得住。巴洛西兩樣都沒有。',hl:['ocre:vamp1']},
+ {pre:()=>{S.me.life=18;cre('op','vamp1').atk=false},t:'吸血鬼直接打到你，你剩 <b>18</b>。手上的巨型蜘蛛就有延勢，如果上一回合施放它就擋得住了。【小提醒】：<b>對手有會飛的生物時，先想想看誰能阻擋</b>。',hl:['ui:life-me','hand:spider1']},
+ {ph:'main2',pre:()=>opCast('corpse2',2),t:'對手戰鬥後又放了一隻行屍，結束回合。',hl:['ocre:corpse2']},
+
+ // 第 5 回合（你）
+ {ph:'main1',pre:()=>myTurn('growth2'),t:'你的回合。抽到第二張變巨術。先下地。',hl:['hand:growth2'],want:'hand:forest*'},
+ {pre:()=>land(S.last),t:'5 張地。看對手那邊：吸血鬼上回合攻擊過，還躺著（它本來也不能擋）。能擋的只有新來的那隻行屍。',hl:['ocre:vamp1','ocre:corpse2'],btn:'進入戰鬥'},
+ {ph:'combat',t:'三隻全上。把<b>巴洛西和兩隻熊</b>都按一下。',want:['cre:bear1','cre:bear2','cre:baloth1'],each:attack},
+ {pre:()=>{cre('op','corpse2').blk='bear2';cre('me','bear2').blkBy='corpse2'},t:'對手用行屍擋住其中一隻熊，又是 2/2 對 2/2。還記得上次怎麼救熊的嗎？這次你自己來。第一步：橫置一張樹林。',hl:['cre:bear2','ocre:corpse2'],tap:1},
+ {t:'對，接著放手上的<b>變巨術</b>。',want:'hand:growth2'},
+ {pre:()=>unhand('growth2'),t:'目標選<b>被擋住的那隻熊</b>（牌上標著「被擋」）。',want:'cre:bear2'},
+ {pre:()=>{const b=cre('me','bear2');b.pump=3;b.dmg=2;b.blkBy=null;S.me.gy.push('growth2');S.pool=0;die('op','corpse2');S.op.life=10},t:'熊變成 5/5，打死行屍。另外兩隻沒被擋：巴洛西 4 點、熊 2 點，對手從 16 掉到 <b>10</b>。',hl:['ui:life-op','ui:gy-op']},
+ {ph:'main2',pre:()=>S.me.cre.forEach(c=>c.atk=false),t:'第二行動階段。剩下 4 張地，把巨型蜘蛛放出來補上防空。橫置 4 張樹林。',hl:['hand:spider1'],tap:4},
+ {t:'按手上的<b>巨型蜘蛛</b>。',want:'hand:spider1'},
+ {pre:()=>cast('spider1'),t:'巨型蜘蛛，2/4，有延勢，專門擋會飛的。',hl:['cre:spider1'],btn:'結束回合'},
+
+ // 第 5 回合（對手）
+ {ph:'main1',pre:()=>{opTurn();opCast('corpse3',2)},t:'對手的回合。吸血鬼重置了，可是它只有 2/1，飛過來會被蜘蛛擋下來打死，所以對手不敢攻擊，只放了一隻行屍就結束。',hl:['ocre:vamp1','cre:spider1']},
+ {ph:'end',end:true,t:'教學局到這裡。你 18、對手 10，場上四隻生物對兩隻，你大幅領先。這一局你已經學習到：<b>下地與橫置、魔法力費用、召喚失調、回合的階段、攻擊與阻擋、傷害結算、瞬間、飛行與延勢、墳場</b>。'}
+];
+
+// ── 畫面 ──
+const $=id=>document.getElementById(id);
+const match=(pat,key)=>pat.endsWith('*')?key.startsWith(pat.slice(0,-1)):pat===key;
+function cardHTML(zone,o,opts){
+  const id=o.id||o,k=K[kind(id)],key=zone+':'+id,st=STEPS[i];
+  const want=rem.some(p=>match(p,key))||(need>0&&zone==='land'&&!o.tapped);
+  const glow=(st.hl||[]).some(p=>match(p,key));
+  let cls='slot'+(o.tapped?' tapped':'')+(o.atk?' atk':'')+(o.blk?' blk':'')+(want?' want':glow?' glow':'');
+  let h=`<div class="${cls}" data-k="${key}"><div class="card"><img src="${img(id)}" alt="${k.n}" draggable="false"></div>`;
+  if(opts&&opts.cre){
+    const up=o.pump>0;
+    h+=`<span class="pt${up?' up':''}">${k.p+o.pump}/${k.t+o.pump}</span>`;
+    if(o.blkBy)h+='<span class="badge a2">被擋</span>';
+    else if(o.blk)h+='<span class="badge b2">阻擋</span>';
+    else if(o.atk)h+='<span class="badge a2">攻擊</span>';
+    else if(o.sick)h+='<span class="badge">召喚失調</span>';
+    if(o.dmg)h+=`<span class="badge dmg">受傷 ${o.dmg}</span>`;
+  }
+  if(zone!=='land'&&zone!=='oland')h+='<button class="zoom" aria-label="放大看這張牌">＋</button>';
+  return h+'</div>';
+}
+function fill(el,html){el.innerHTML=html;el.classList.toggle('empty',!html)}
+const PH=[['untap','重置'],['upkeep','維持'],['draw','抽牌'],['main1','行動'],['combat','戰鬥'],['main2','行動'],['end','結束']];
+function render(){
+  const st=STEPS[i];
+  fill($('op-lands'),S.op.lands.map(l=>cardHTML('oland',l)).join(''));
+  fill($('op-cre'),S.op.cre.map(c=>cardHTML('ocre',c,{cre:1})).join(''));
+  fill($('me-cre'),S.me.cre.map(c=>cardHTML('cre',c,{cre:1})).join(''));
+  fill($('me-lands'),S.me.lands.map(l=>cardHTML('land',l)).join(''));
+  $('hand').innerHTML=S.me.hand.map(id=>cardHTML('hand',id)).join('');
+  $('hand').classList.toggle('many',S.me.hand.length>=6);
+  $('op-life').textContent=S.op.life;$('me-life').textContent=S.me.life;
+  $('op-hand').textContent=S.op.handN;$('op-lib').textContent=S.op.lib;$('me-lib').textContent=S.me.lib;
+  $('op-gy').textContent=S.op.gy.length;$('me-gy').textContent=S.me.gy.length;
+  $('pool').innerHTML=S.pool?S.pool+'<i></i>'.repeat(S.pool):'0';
+  document.querySelectorAll('[data-ui]').forEach(e=>e.classList.toggle('glow',(st.hl||[]).includes('ui:'+e.dataset.ui)));
+  const on=S.ph==='draw'?['untap','upkeep','draw']:[S.ph];
+  $('phase').innerHTML=(i<4?'<span id="turn">開局</span>':`<span id="turn">第 ${S.turn} 回合・${S.who==='me'?'你':'對手'}</span>`)+PH.map(p=>`<span class="ph${i>=4&&on.includes(p[0])?' on':''}">${p[1]}</span>`).join('');
+  $('say').innerHTML=st.t;
+  $('count').textContent=`${i+1} / ${STEPS.length}`;
+  $('back').disabled=i===0;
+  let a='';
+  if(st.end)a='<button class="go" id="again">再打一次</button><a class="go alt" href="./">有問題問萬事通</a>';
+  else if(need>0)a=`<span id="hint">還要橫置 ${need} 張樹林</span>`;
+  else if(rem.length)a=`<span id="hint">${rem.length>1?'還要按 '+rem.length+' 張發亮的牌':'按發亮的那張牌'}</span>`;
+  else a=`<button class="go" id="next">${st.btn||'繼續'}</button>`;
+  $('acts').innerHTML=a;
+  drawLinks();clearTimeout(drawLinks.t);drawLinks.t=setTimeout(drawLinks,380);
+}
+// 阻擋者與被擋的攻擊者之間拉一條線，免得兩隻同名生物分不清誰擋誰
+function drawLinks(){
+  const b=$('board'),svg=$('links'),br=b.getBoundingClientRect();
+  svg.setAttribute('width',b.scrollWidth);svg.setAttribute('height',b.scrollHeight);
+  const mid=k=>{const e=b.querySelector(`[data-k="${k}"]`);if(!e)return null;const r=e.getBoundingClientRect();return[r.left+r.width/2-br.left+b.scrollLeft,r.top+r.height/2-br.top+b.scrollTop]};
+  svg.innerHTML=S.op.cre.filter(c=>c.blk).map(c=>{const p=mid('ocre:'+c.id),q=mid('cre:'+c.blk);return p&&q?`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}"/>`:''}).join('');
+}
+addEventListener('resize',()=>drawLinks());
+function enter(n,forward){
+  if(forward)snaps[n]=JSON.stringify(S);else S=JSON.parse(snaps[n]);
+  i=n;const st=STEPS[n];
+  if(st.ph)S.ph=st.ph;
+  if(st.pre)st.pre();
+  rem=st.want?[].concat(st.want):[];need=st.tap||0;
+  render();
+}
+function start(){S=fresh();snaps=[];enter(0,true)}
+
+function onCard(key){
+  const [zone,id]=key.split(':'),st=STEPS[i];
+  if(need>0&&zone==='land'){
+    const l=S.me.lands.find(x=>x.id===id);
+    if(l&&!l.tapped){l.tapped=true;S.pool++;need--;if(need<=0)enter(i+1,true);else render();return}
+  }
+  const j=rem.findIndex(p=>match(p,key));
+  if(j>=0){S.last=id;if(st.each)st.each(id);rem.splice(j,1);if(!rem.length)enter(i+1,true);else render();return}
+  zoom(id);
+}
+function zoom(id){
+  const k=K[kind(id)];
+  $('ovbox').innerHTML=`<img class="big" src="${img(id)}" alt="${k.n}"><h2>${k.n}</h2><p>${k.note}</p><button class="go">關閉</button>`;
+  $('ov').hidden=false;
+}
+function showGy(side){
+  const g=S[side].gy;
+  $('ovbox').innerHTML=`<h2>${side==='me'?'你':'對手'}的墳場</h2>`+(g.length?'<ul>'+g.map(id=>`<li><button class="gyc" data-z="${id}">${K[kind(id)].n}</button></li>`).join('')+'</ul><p class="small" style="text-align:center">按牌名可以看那張牌。</p>':'<p style="text-align:center">目前是空的。用過的咒語、死掉的生物會放到這裡。</p>')+'<button class="go">關閉</button>';
+  $('ov').hidden=false;
+}
+function showAbout(){
+  $('ovbox').innerHTML='<h2>關於這個頁面</h2>'+
+  '<p>這是魔風萬事通的教學局測試版：一場照劇本走的對局，用來帶完全沒玩過的人認識基本流程。它不是完整的對戰程式，劇本以外的打法還做不到。</p>'+
+  '<p class="small">「魔風萬事通・第一局教學」是威世智同好內容政策（Fan Content Policy）允許的非官方同好內容，未經威世智核准或背書。所使用的部分素材為威世智所有。©Wizards of the Coast LLC.</p>'+
+  '<p class="small">牌圖為官方繁體中文版牌張的掃描，由 Scryfall 提供；本頁與 Scryfall 無隸屬關係。</p>'+
+  '<button class="go">關閉</button>';
+  $('ov').hidden=false;
+}
+
+$('board').addEventListener('click',e=>{
+  const s=e.target.closest('.slot');
+  if(s){if(e.target.closest('.zoom'))zoom(s.dataset.k.split(':')[1]);else onCard(s.dataset.k);return}
+  const g=e.target.closest('[data-gy]');if(g)showGy(g.dataset.gy);
+});
+$('acts').addEventListener('click',e=>{
+  if(e.target.id==='next')enter(i+1,true);
+  if(e.target.id==='again')start();
+});
+$('back').onclick=()=>{if(i>0)enter(i-1,false)};
+$('restart').onclick=start;
+$('about').onclick=showAbout;
+$('ov').addEventListener('click',e=>{const z=e.target.closest('[data-z]');if(z){zoom(z.dataset.z);return}if(e.target===$('ov')||e.target.closest('.go'))$('ov').hidden=true});
+document.addEventListener('keydown',e=>{
+  if(!$('ov').hidden){if(e.key==='Escape'||e.key==='Enter')$('ov').hidden=true;return}
+  if(e.key==='Enter'||e.key==='ArrowRight'){const b=$('next');if(b){e.preventDefault();b.click()}}
+  if(e.key==='ArrowLeft'&&i>0)enter(i-1,false);
+});
+Object.keys(K).forEach(k=>{new Image().src=img(k)});
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>魔風萬事通（測試版）</title>
+<link rel="icon" href="wanshitong-160.webp">
+<style>
+:root{--bg:#0b1424;--panel:#111d33;--line:#24344f;--ink:#e8edf6;--mute:#93a3bd;--gold:#e0b354;--teal:#2c8fa6;--me:#1d4f7a}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;justify-content:center}
+.app{width:100%;max-width:760px;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header img{width:52px;height:52px;flex:none}
+header h1{font-size:18px;margin:0;line-height:1.3}
+header p{margin:0;font-size:12.5px;color:var(--mute);line-height:1.4}
+.tag{display:inline-block;font-size:11px;color:var(--bg);background:var(--gold);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:2px;font-weight:600}
+.play{margin-left:auto;flex:none;border:1px solid var(--gold);color:var(--gold);border-radius:8px;padding:6px 10px;font-size:13px;text-decoration:none;white-space:nowrap}
+.hello .cta{display:inline-block;margin:0 0 16px;background:var(--gold);color:var(--bg);border-radius:10px;padding:9px 18px;font-size:15px;font-weight:700;text-decoration:none}
+@media(max-width:480px){header p{display:none}header h1{font-size:16px}header img{width:40px;height:40px}}
+#reset{margin-left:0;flex:none;background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.hello{text-align:center;margin:auto 0;padding:8px 0}
+.hello img{width:min(46vw,200px);height:auto}
+.hello h2{font-size:20px;margin:4px 0 4px}
+.hello p{color:var(--mute);margin:0 0 14px;font-size:14.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:14.5px;cursor:pointer;font-family:inherit}
+.chips button:hover{border-color:var(--gold)}
+.more{margin:2px 0 4px 42px}
+.more p{margin:0 0 6px;font-size:12.5px;color:var(--mute)}
+.more .chips{justify-content:flex-start}
+.more .chips button{font-size:13.5px;padding:6px 12px}
+.note b{color:var(--ink);font-weight:600}
+.row{display:flex;gap:8px;align-items:flex-end;max-width:100%}
+.row.me{justify-content:flex-end}
+.row .av{width:34px;height:34px;flex:none}
+.b{max-width:min(82%,560px);padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15.5px}
+.bot .b{background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:4px}
+.me .b{background:var(--me);border-bottom-right-radius:4px}
+.err .b{border-color:#a8543f;color:#f1c4b6}
+.src{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:13px;color:var(--mute);white-space:normal}
+.src a{display:block;color:var(--gold);text-decoration:none;margin-top:3px}
+.src a:hover{text-decoration:underline}
+.dots span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--mute);margin-right:4px;animation:d 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes d{0%,80%,100%{opacity:.25}40%{opacity:1}}
+form{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+textarea{flex:1;min-width:0;resize:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;line-height:1.5;max-height:120px}
+textarea:focus{outline:none;border-color:var(--teal)}
+form button{flex:none;background:var(--gold);color:#1a1405;border:0;border-radius:12px;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}
+form button:disabled{opacity:.45;cursor:default}
+.note{font-size:11.5px;color:var(--mute);text-align:center;padding:0 16px 8px;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <img src="wanshitong-160.webp" alt="魔風萬事通" width="52" height="52">
+    <div>
+      <h1>魔風萬事通<span class="tag">測試版</span></h1>
+      <p>魔風集會所的新手小幫手。查得到每張牌、官方規則與魔風集會所的文章</p>
+    </div>
+    <a class="play" href="play.html">第一局教學</a>
+    <button id="reset" type="button">重新開始</button>
+  </header>
+  <div id="log" aria-live="polite"></div>
+  <form id="f">
+    <textarea id="q" rows="1" maxlength="500" placeholder="問萬事通一個魔法風雲會的問題…" aria-label="輸入問題"></textarea>
+    <button id="send" type="submit">送出</button>
+  </form>
+  <p class="note"><b>魔風萬事通是 AI，有時可能會出錯。</b><br>測試中：對話會匿名記錄，用來改進回答。規則爭議以官方規則與現場裁判為準。<br>牌庫資料：Scryfall・中文牌名：第三代水牛比爾查牌・中文牌敘述參考：大學院廢墟 mtgch.com・文章：魔風集會所</p>
+</div>
+<script>
+(function(){
+  var KEY='wst_chat_v1', log=document.getElementById('log'), q=document.getElementById('q'),
+      send=document.getElementById('send'), busy=false, state;
+  // 常見題：伺服器有預存答案，按了秒回。題目要和 wanshitong/build_faq.py 的 QUESTIONS 一字不差。
+  var FAQ=['我完全沒玩過，要怎麼開始？','一個回合有哪些階段？','第一副牌該怎麼組？','有哪些賽制？新手該選哪一種？','指揮官是什麼樣的玩法？','很久沒玩了，想回鍋該從哪裡開始？','什麼是堆疊？要怎麼回應對手？'];
+  function pick(n,skip){var a=FAQ.filter(function(t){return skip.indexOf(t)<0});for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a.slice(0,n)}
+  function chips(list,cls){var c=el('div',cls);list.forEach(function(t){var b=el('button',null,t);b.type='button';b.onclick=function(){ask(t)};c.appendChild(b)});return c}
+  // 每則回答後面，放幾題還沒問過的常見題給人點
+  function follow(){
+    var old=log.querySelector('.more');if(old)old.remove();
+    if(busy||!state.msgs.length)return;
+    var list=pick(3,state.msgs.filter(function(m){return m.role==='user'}).map(function(m){return m.text}));
+    if(!list.length)return;
+    var w=el('div','more');w.appendChild(el('p',null,'其他人也常問：'));w.appendChild(chips(list,'chips'));
+    log.appendChild(w);log.scrollTop=log.scrollHeight;
+  }
+  function load(){
+    try{state=JSON.parse(sessionStorage.getItem(KEY))}catch(e){}
+    if(!state||!state.sid) state={sid:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),msgs:[]};
+  }
+  function save(){try{sessionStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+  function bubble(m){
+    var row=el('div','row '+(m.role==='user'?'me':'bot')+(m.err?' err':''));
+    if(m.role!=='user'){var av=el('img','av');av.src='wanshitong-160.webp';av.alt='';row.appendChild(av)}
+    var b=el('div','b',m.text);
+    if(m.sources&&m.sources.length){
+      var s=el('div','src','參考館藏：');
+      m.sources.forEach(function(x){var t='《'+x.title+'》'+(x.date?'（'+x.date.slice(0,7)+'）':'');var a=el(x.url?'a':'span',null,t);if(x.url){a.href=x.url;a.target='_blank';a.rel='noopener'}else{a.style.display='block';a.style.marginTop='3px'}s.appendChild(a)});
+      b.appendChild(s);
+    }
+    row.appendChild(b);log.appendChild(row);log.scrollTop=log.scrollHeight;return row;
+  }
+  function hello(){
+    var h=el('div','hello');
+    var img=el('img');img.src='wanshitong-512.webp';img.alt='魔風萬事通';img.width=200;img.height=200;h.appendChild(img);
+    h.appendChild(el('h2',null,'我是萬事通，集會所的圖書館員'));
+    h.appendChild(el('p',null,'剛入門或卡在哪條規則，都可以問我。'));
+    var a=el('a','cta','完全沒玩過？先打一場教學局');a.href='play.html';h.appendChild(a);
+    h.appendChild(chips(pick(4,[]),'chips'));log.appendChild(h);
+  }
+  function render(){log.innerHTML='';if(!state.msgs.length)hello();else{state.msgs.forEach(bubble);follow()}}
+  function ask(text){
+    text=(text||'').trim();
+    if(!text||busy)return;
+    busy=true;send.disabled=true;q.value='';q.style.height='';
+    if(!state.msgs.length)log.innerHTML='';
+    var mo=log.querySelector('.more');if(mo)mo.remove();
+    var history=state.msgs.filter(function(m){return !m.err}).slice(-6).map(function(m){return{role:m.role,text:m.text}});
+    var um={role:'user',text:text};state.msgs.push(um);bubble(um);save();
+    var wait=el('div','row bot');var av=el('img','av');av.src='wanshitong-160.webp';av.alt='';wait.appendChild(av);
+    var wb=el('div','b dots');wb.innerHTML='<span></span><span></span><span></span>';
+    var wtext=document.createTextNode(' 翻書中，馬上回來');wb.appendChild(wtext);wait.appendChild(wb);log.appendChild(wait);log.scrollTop=log.scrollHeight;
+    var live=null,finished=false;
+    function errText(status,e){
+      return status===429?'你問得太快了，萬事通要喘口氣，過幾分鐘再問。'
+            :status===503?'現在排隊的人比較多，請過一下再問一次。'
+            :e==='too_long'?'這題太長了，請縮到 500 字以內。'
+            :e==='too_hard'?'這題太難了，萬事通想了很久還是沒寫完。請換個問法，或把問題拆小一點再問一次。'
+            :'萬事通暫時連不上（系統問題，不是你的問題），請稍後再試。';
+    }
+    function finish(m){
+      if(finished)return;finished=true;
+      wait.remove();if(live)live.remove();
+      state.msgs.push(m);bubble(m);save();
+    }
+    // 事件一行一個：stage＝找完資料開始寫（s＝hard 代表想了一陣子還沒出字）、text＝目前為止的全文、done＝定稿、error＝出錯
+    function onEvent(o){
+      if(o.t==='stage'){wtext.nodeValue=o.s==='hard'?' 這題比較難，萬事通還在翻規則書，請再等一下':' 找到資料了，正在寫'}
+      else if(o.t==='text'){
+        if(!live){wait.remove();live=el('div','row bot');var a2=el('img','av');a2.src='wanshitong-160.webp';a2.alt='';live.appendChild(a2);live.appendChild(el('div','b',''));log.appendChild(live)}
+        var near=log.scrollHeight-log.scrollTop-log.clientHeight<80;
+        live.lastChild.textContent=o.text;
+        if(near)log.scrollTop=log.scrollHeight;
+      }
+      else if(o.t==='done'){finish({role:'bot',text:o.reply,sources:o.sources||[]})}
+      else if(o.t==='error'){finish({role:'bot',text:errText(o.status,o.error),err:true})}
+    }
+    fetch('https://test-api.miohitokiri5474.tw/chat.php?stream=1',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:text,history:history,sid:state.sid})})
+    .then(function(r){
+      if(!r.ok)throw new Error('http '+r.status);
+      if(!r.body||!r.body.getReader){return r.text().then(function(t){t.split('\n').forEach(function(l){if(l.trim())onEvent(JSON.parse(l))})})}
+      var rd=r.body.getReader(),dec=new TextDecoder(),buf='';
+      function pump(){
+        return rd.read().then(function(x){
+          if(x.value)buf+=dec.decode(x.value,{stream:true});
+          var parts=buf.split('\n');buf=parts.pop();
+          parts.forEach(function(l){if(l.trim()){try{onEvent(JSON.parse(l))}catch(e){}}});
+          if(x.done){if(buf.trim()){try{onEvent(JSON.parse(buf))}catch(e){}}return}
+          return pump();
+        });
+      }
+      return pump();
+    })
+    .then(function(){
+      // 連線結束卻沒收到定稿：有寫到一半的就留著並標明中斷，沒有就報錯
+      if(!finished){
+        if(live&&live.lastChild.textContent)finish({role:'bot',text:live.lastChild.textContent+'\n\n（連線中斷，回答可能不完整。）'});
+        else finish({role:'bot',text:errText(0,''),err:true});
+      }
+    })
+    .catch(function(){finish({role:'bot',text:'網路連線中斷，請再試一次。',err:true})})
+    .then(function(){busy=false;send.disabled=false;follow();q.focus()});
+  }
+  document.getElementById('f').addEventListener('submit',function(e){e.preventDefault();ask(q.value)});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();ask(q.value)}});
+  q.addEventListener('input',function(){q.style.height='';q.style.height=Math.min(q.scrollHeight,120)+'px'});
+  document.getElementById('reset').addEventListener('click',function(){if(busy)return;sessionStorage.removeItem(KEY);load();render()});
+  load();render();
+})();
+</script>
+</body>
+</html>
